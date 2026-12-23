@@ -1,0 +1,10 @@
+@model List<DeliveryApp.Controllers.DocumentRow>
+<h1>Vehicle documents</h1>
+@if(User.IsInRole("Driver")){
+<p>Upload a sample vehicle registration or license. A new upload replaces your previous file. Use fictional documents only.</p>
+<form asp-action="Document" method="post" enctype="multipart/form-data" class="sheet narrow">
+<label>JPEG · up to 2 MB<input class="form-control" name="photo" type="file" accept="image/jpeg" required/></label>
+<button class="btn btn-primary">Save document</button>
+</form>}
+@if(!Model.Any()){ <p class="empty">No documents uploaded.</p> }
+@foreach(var u in Model){ <p class="sheet">@u.Driver · @u.Created.ToString("dd MMM yyyy") · <a asp-action="Download" asp-route-id="@u.Id">Download document</a></p> }

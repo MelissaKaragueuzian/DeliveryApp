@@ -1,0 +1,17 @@
+@model List<Tasks>
+@{ var open = Model.Where(t=>t.NextSteps().Length>0).ToList(); }
+<div class="heading"><h1>Welcome, @ViewBag.Name</h1><a class="btn btn-primary" asp-action="SelectDriver">New delivery</a></div>
+<div class="stats">
+<div>On duty<b>@ViewBag.Available drivers</b></div>
+<div>Current orders<b>@open.Count</b></div>
+<div>Completed<b>@Model.Count(t=>t.CurrentStatus=="Delivered")</b></div>
+<div>Total paid<b>$@Model.Where(t=>t.PaidUtc!=null).Sum(t=>t.Amount).ToString("F2")</b></div>
+</div>
+<div class="booking"><div><h2>Send a parcel</h2><p>Request a delivery and review the price proposed by your driver.</p>
+<a class="btn btn-primary" asp-action="SelectDriver">Find my driver</a></div>
+<img src="/Delivery.png" alt=""/></div>
+<div class="heading"><h2>Current deliveries</h2><a asp-action="TrackOrder">Track orders →</a></div>
+<partial name="_Orders" model="open"/>
+<div class="heading"><h2>Previous deliveries</h2><a asp-action="TrackOrder">Payments &amp; reviews →</a></div>
+<partial name="_Orders" model="Model.Except(open).Take(5).ToList()"/>
+

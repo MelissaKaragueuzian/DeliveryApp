@@ -1,0 +1,21 @@
+@model List<Tasks>
+@if(Model.Count == 0) { <p class="empty">No deliveries here yet.</p> }
+else {
+<div class="table-responsive"><table class="table">
+<thead><tr><th>Request</th><th>Route</th>
+@if(!User.IsInRole("Client")) { <th>Client</th> }
+@if(!User.IsInRole("Driver")) { <th>Driver</th> }
+<th>Status</th><th>Payment</th></tr></thead>
+<tbody>
+@foreach(var t in Model) {
+<tr><td>@if(User.IsInRole("Administrator") || t.DriverId==null){<strong>#@t.TasksId</strong>}else{<a href="/Desk/Conversation/@t.TasksId">#@t.TasksId</a>} · @t.CreatedUtc.ToString("dd MMM")</td><td>@t.Pickup → @t.Dropoff</td>
+@if(!User.IsInRole("Client")) { <td>@t.Client.Name</td> }
+@if(!User.IsInRole("Driver")) { <td>@(t.Driver?.Name ?? "Awaiting driver")</td> }
+<td><span class="status" data-state="@t.CurrentStatus">@(t.CurrentStatus=="Available"?"Searching for a driver":t.CurrentStatus=="Canceled"?"Cancelled":t.CurrentStatus)</span></td>
+<td>@if(t.CurrentStatus is "Available" or "Awaiting price" or "Awaiting customer confirmation"){<text>Awaiting agreed price</text>}else{<text>$@t.Amount · @t.Method </text><small>@(t.PaidUtc.HasValue ? "Paid" : t.CurrentStatus=="Canceled" ? "Voided" : "Unpaid")</small>}</td></tr>
+}
+</tbody></table></div>
+}
+
+
+

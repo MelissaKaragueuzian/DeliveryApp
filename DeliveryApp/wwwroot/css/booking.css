@@ -1,0 +1,71 @@
+.planner { display:grid; grid-template-columns:minmax(255px, 35%) minmax(0,1fr); gap:1.4rem; }
+.planner > * { min-width:0; }
+#route-map { height:410px; border:1px solid #ddd; border-radius:12px; isolation:isolate; z-index:0; background:#f7f7f7; }
+#route-map a,.locate { color:var(--brand); }
+.stops section { margin-top:.85rem; }
+.pin-mode,.locate,.places button { border:0; background:none; padding:0; text-align:left; font-weight:500; }
+.pin-mode span,.stop-pin { display:inline-grid; place-items:center; background:#171717; border-radius:50%; color:white; width:25px; height:25px; }
+.pin-mode span { margin-right:.4rem; }
+.pin-mode[aria-pressed=true] { color:#d51036; text-decoration:underline; text-underline-offset:4px; }
+[data-stop=Pickup] span,.stop-pin.Pickup { background:#d51036; }
+.stop-pin { border:3px solid white; box-shadow:0 2px 7px #0005; font:bold 15px Arial; }
+.search-row { display:flex; gap:.35rem; margin-top:.4rem; }
+.search-row input { min-width:0; margin:0; }
+.places { max-height:150px; overflow:auto; font-size:.8rem; }
+.places button { display:block; width:100%; padding:.5rem; border-bottom:1px solid #ddd; }
+.places button:hover { background:#f7f7f7; }
+.locate { margin-top:.8rem; font-size:.82rem; }
+.planner small { font-size:.73rem; margin-top:.3rem; }
+.map-disclosure { font-size:.82rem; margin:.35rem 0 1rem; }
+.map-credits {display:block;text-align:right;line-height:1.65}
+.map-credits a,.map-disclosure a,.location-details summary,.capacity summary {color:var(--brand)}
+.location-details,.capacity {font-size:.76rem;margin:.25rem 0}
+.location-details small {white-space:pre-line;display:block}
+.planner {margin-bottom:1.2rem}
+#route-feedback:empty,#choiceStatus:empty {display:none}
+.route-summary { display:grid; grid-template-columns:auto repeat(3,1fr); gap:1rem; padding:1rem; background:#f7f7f7; border-radius:10px; font-size:.8rem; }
+.route-summary strong { display:block; font-size:1.1rem; }
+#fee,#route-feedback { color:var(--brand); }
+#route-feedback { font-size:.82rem; padding:.5rem 0; }
+#book:disabled { background:#666; border-color:#666; }
+@media(max-width:760px) {
+ .planner { grid-template-columns:1fr; }
+ #route-map { height:320px; }
+ .route-summary { grid-template-columns:repeat(3,1fr); gap:.5rem; font-size:.7rem; padding:.7rem; }
+ .route-summary strong { font-size:.87rem; }
+ #calculate { grid-column:1/-1; }
+ .locate { font-size:.8rem; }
+}
+.pin-coords {white-space:pre-line;display:block;line-height:1.55}
+.choices {display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:1.5rem 0 1rem}
+.choices [aria-pressed=true] {background:var(--brand);color:white;border-color:var(--brand)}
+.choices label {margin-left:auto;display:flex;align-items:center;gap:.7rem;white-space:nowrap}
+#offers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:1rem}
+#offers article,#review {padding:1.15rem;border:1px solid #e7dfe0;border-radius:12px;overflow-wrap:anywhere}
+#offers h3 {font-size:1.1rem;display:flex;align-items:center;gap:.7rem}
+#offers h3 span {background:#fcebef;color:var(--brand);padding:.7rem;border-radius:50%;font-size:.9rem}
+#offers p,#offers details {font-size:.88rem;margin:.6rem 0}
+#offers summary,#offers strong {color:var(--brand)}
+#offers .btn {display:block;margin-top:1rem;width:100%}
+#review {margin-top:1rem;border-color:var(--brand)}
+#review .fields {margin-top:1rem}
+#fee {font-size:1.35rem}
+#route-map{background:#e4edf0}
+.stop-pin.Pickup,[data-stop=Pickup] .pin-mode span{background:var(--pickup);color:#fff}
+.stop-pin.Dropoff,[data-stop=Dropoff] .pin-mode span{background:var(--dropoff);color:#fff}
+.booking-route{margin:1rem 0;color:#53535b;font-size:.9rem}
+.pickup-choice{display:flex;gap:1.5rem;flex-wrap:wrap;margin:1rem 0}
+.additional-details{margin:1rem 0;border:1px solid #eee;border-radius:12px;padding:1rem}
+.additional-details summary{color:#bd1236;cursor:pointer}
+#booking #book{width:100%;margin-top:1rem}
+#booking>label{display:block;margin:1rem 0 .35rem}
+
+#route-map{background:#edf1f4;border-radius:var(--radius);height:clamp(320px,48vh,470px)}
+#booking .planner{gap:1rem}
+#booking .booking-route{margin:.9rem 0 1.2rem}
+#booking .booking-route p:empty{display:none}
+#booking .additional-details{border-color:var(--border);border-radius:var(--radius);background:var(--surface)}
+@media(max-width:1050px){#booking .planner{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){#route-map{height:320px}}
+
+

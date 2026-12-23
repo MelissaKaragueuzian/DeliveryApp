@@ -1,0 +1,64 @@
+/* Shared workspace tokens and component defaults */
+:root {
+  --brand:#d51036; --brand-hover:#ae0b2c; --surface:#fff; --canvas:#f7f8fa;
+  --text:#20232b; --muted:#666d79; --border:#e3e6eb; --radius:12px;
+  --space:1rem; --shadow:0 2px 12px #18203408; --sidebar-width:232px;
+  --pickup:#D51036; --dropoff:#D51036; --driver:#2474df;
+  --red:var(--brand); --ink:var(--text); --line:var(--border); --soft:var(--canvas);
+}
+body{color:var(--text)}
+.workspace{padding-left:var(--sidebar-width);background:var(--canvas);min-height:100dvh}
+#sidebar{width:var(--sidebar-width);background:var(--brand);padding:1rem}
+#sidebar .brand{min-height:44px;margin-bottom:1.2rem}
+#sidebar nav a,#sidebar .group-toggle{min-height:42px;padding:.65rem .8rem;border-radius:9px}
+#sidebar a:focus-visible,#sidebar button:focus-visible{outline:2px solid white;outline-offset:2px}
+.workspace .topbar{position:sticky;top:0;z-index:9;background:var(--surface);min-height:65px;padding-block:.65rem}
+.workspace main,.workspace .topbar{max-width:none;padding-inline:clamp(1rem,3vw,2.5rem)}
+.workspace main{padding-top:1.5rem;padding-bottom:2rem}
+.workspace main>h1,.heading{margin-bottom:1.2rem}
+h1{font-size:clamp(1.5rem,2.25vw,2rem);line-height:1.25}
+h2{font-size:1.15rem;line-height:1.4}
+h3{font-size:1rem;line-height:1.4;font-weight:600}
+.sheet,.booking,.summary section,.analytics>div,.table-responsive{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:1rem}
+.sheet,.booking,.summary section{padding:clamp(1rem,2vw,1.5rem)}
+.sheet .sheet{box-shadow:none;background:var(--canvas)}
+.stats{gap:.8rem;border:0;background:transparent;overflow:visible;margin:1rem 0 1.5rem}
+.stats div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow)}
+.stats b,.amount{line-height:1.25;margin-top:.4rem;font-size:clamp(1.2rem,2vw,1.65rem)}
+.btn{min-height:42px;border-radius:9px;font-size:.85rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.btn-sm{min-height:36px;padding:.35rem .7rem}
+.btn-primary{--bs-btn-bg:var(--brand);--bs-btn-border-color:var(--brand);--bs-btn-disabled-bg:#bfc2cc;--bs-btn-disabled-border-color:#bfc2cc}
+.form-control,.form-select{min-height:44px;border-radius:9px;border-color:var(--border);background:var(--surface);font-size:.89rem}
+textarea.form-control{min-height:90px}
+.form-control:focus,.form-select:focus,.btn:focus-visible{outline:2px solid #d5103660;outline-offset:2px;box-shadow:none}
+.fields,.filters,.actions,.heading{gap:var(--space)}
+.filters{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.table-responsive{max-width:100%;overflow-x:auto}
+.table th,.table td{padding:.75rem 1rem}
+.table th{background:#f6f7f9;color:#555b67}
+.status[data-state=Confirmed],.status[data-state=Delivered]{background:#e7f5ed;color:#126e40}
+.status[data-state="Awaiting customer confirmation"],.status[data-state="Awaiting price"]{background:#fff5e6;color:#965200}
+.status[data-state="Heading to pickup"],.status[data-state="Picked up"],.status[data-state="Out for delivery"],.status[data-state="Arrived at pickup"],.status[data-state="Arrived at destination"]{background:#e9f0ff;color:#2359b0}
+.map-route-options{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.route-metrics{display:flex;flex-wrap:wrap;gap:1rem;padding:.8rem 1rem;background:var(--canvas);border:1px solid var(--border);border-radius:var(--radius)}
+.route-metrics span{color:var(--muted);font-size:.82rem;flex:1 1 140px}
+.route-metrics strong{display:block;color:var(--ink);font-size:1.1rem;margin-top:.15rem}
+.roadmap{border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;min-height:280px;background:#edf1f4}
+.admin-map-entry{border-bottom:1px solid var(--border);padding:.85rem 0}
+.admin-map-entry:last-child{border-bottom:0}
+.identity{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media(max-width:1100px) and (min-width:901px){:root{--sidebar-width:204px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.workspace{padding-left:0}.workspace .topbar{padding-inline:1rem}.workspace main{padding-inline:1rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}#toggle{min-width:44px;min-height:44px}}
+@media(max-width:540px){.workspace main{padding-top:1rem}.heading{align-items:flex-start}.heading .btn{max-width:100%}.sheet{padding:1rem}.stats{gap:.6rem}.stats div{padding:.75rem}.identity{max-width:52vw}.topbar{gap:.5rem}.map-route-options .btn{max-width:100%;white-space:normal}.actions{gap:.5rem}.table td,.table th{padding:.65rem .75rem}}
+@media(prefers-reduced-motion:reduce){main{animation:none!important}}
+/* Keep the sidebar crimson as the sole interactive brand accent. */
+a,a:hover,a:focus-visible,.order summary,.trip summary,.location-details summary,.additional-details summary,.dispatch-panel summary{color:var(--brand)}
+.btn-primary,.btn-outline-primary,.btn-outline-danger{
+ --bs-btn-border-color:var(--brand);--bs-btn-hover-bg:var(--brand);--bs-btn-hover-border-color:var(--brand);
+ --bs-btn-active-bg:var(--brand);--bs-btn-active-border-color:var(--brand);
+}
+.btn-primary{--bs-btn-bg:var(--brand);--bs-btn-color:#fff}
+.btn-outline-primary,.btn-outline-danger{--bs-btn-color:var(--brand)}
+.btn-primary:hover,.btn-outline-primary:hover,.btn-outline-danger:hover{box-shadow:0 3px 12px #d5103640}
+#sidebar a[aria-current]{background:#fff;color:var(--brand)}
+.map-route-options .btn[aria-pressed=true],.navigation-alternatives .btn[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:white}

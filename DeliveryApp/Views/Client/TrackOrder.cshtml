@@ -1,0 +1,55 @@
+@model List<Tasks>
+@inject DeliveryEvents Events
+<div class="heading"><h1>My deliveries</h1><a class="btn btn-primary" asp-action="SelectDriver">New delivery</a></div>
+<p>Updates appear automatically. Share the PIN only when your parcel arrives.</p>
+<div class="filters"><input id="orderSearch" class="form-control" type="search" aria-label="Search deliveries" placeholder="Search routes or order number"/>
+<select class="form-select" id="orderState" aria-label="Delivery filter"><option value="">All deliveries</option><option value="Available">Searching for a driver</option><option>Awaiting price</option><option>Awaiting customer confirmation</option><option>Confirmed</option><option>Pending</option><option>Accepted</option><option>Heading to pickup</option><option>Arrived at pickup</option><option>Picked up</option><option>Out for delivery</option><option>Arrived at destination</option><option>In Progress</option><option>Delivered</option><option>Canceled</option><option>Paid</option><option>Unpaid</option></select></div>
+@if (!Model.Any()) { <p>No requests yet.</p> }
+@foreach (var t in Model) {
+<section class="sheet order" data-order-id="@t.TasksId" data-version="@Convert.ToBase64String(t.Version)" data-state="@t.CurrentStatus" data-money="@(t.PaidUtc!=null?"Paid":t.CurrentStatus=="Canceled"?"Voided":"Unpaid")" data-active="@t.NextSteps().Any().ToString()">
+<partial name="_Delivery" model="t"/>
+@if(t.Driver!=null){<p>Driver · @t.Driver.Name · @t.Driver.VehicleType</p>}
+@if(t.Driver?.LocationUtc!=null && t.CurrentStatus is ("Confirmed" or "Heading to pickup" or "Arrived at pickup" or "Picked up" or "Out for delivery" or "Arrived at destination" or "In Progress" or "Accepted")){<p class="driver-live-location">Last location · @LocalClock.Local(t.Driver.LocationUtc.Value).ToString("dd MMM HH:mm") Beirut</p><span hidden data-last-location="@System.Text.Json.JsonSerializer.Serialize(new {lat=t.Driver.LastLatitude,lng=t.Driver.LastLongitude})"></span>}
+@if(t.CurrentStatus=="Awaiting price"){<p>Driver found. Awaiting the driver's proposed price.</p>}
+@if(t.CurrentStatus=="Awaiting customer confirmation" && t.ProposedPrice.HasValue){
+<section class="sheet">
+<h3>Driver offer · $@t.ProposedPrice.Value.ToString("F2")</h3>
+<p>Pickup estimate · @t.PickupEtaMinutes min · Offer expires @LocalClock.Local(t.ReservationUntilUtc!.Value).ToString("HH:mm") Beirut</p>
+<form method="post" asp-action="DecideOffer">
+<input type="hidden" name="id" value="@t.TasksId"/>
+<input type="hidden" name="version" value="@Convert.ToBase64String(t.Version)"/>
+<label>Payment method<select class="form-select" name="method"><option value="Cash">Cash on delivery</option>@if(ViewBag.Stripe==true){<option value="Stripe">Stripe test card after delivery</option>}</select></label>
+<button class="btn btn-primary" name="confirm" value="true">Confirm $@t.ProposedPrice.Value.ToString("F2")</button>
+<button class="btn btn-outline-danger" name="confirm" value="false">Decline offer</button>
+</form>
+</section>}
+@if(Events.Code(t) is string code){<p class="handoff">Handoff PIN <strong>@code</strong></p>}
+<div class="actions">
+@if(t.DriverId!=null){<a class="btn btn-outline-dark" href="/Desk/Conversation/@t.TasksId">Messages</a>}
+@if(t.PaidUtc!=null){<a href="/Desk/Receipt/@t.TasksId" class="btn btn-outline-primary">PDF receipt</a>}
+@if(t.PickupLatitude!=null){
+<form asp-action="SaveAddress" asp-route-id="@t.TasksId" method="post">
+<button class="btn btn-sm btn-outline-dark">Save pickup</button>
+<button name="destination" value="true" class="btn btn-sm btn-outline-dark">Save drop-off</button></form>}
+@if(t.CurrentStatus is "Available" or "Awaiting price" or "Awaiting customer confirmation" or "Confirmed" or "Pending" or "Accepted" or "Heading to pickup"){
+<form asp-action="Cancel" asp-route-id="@t.TasksId" method="post" data-confirm="Cancel this delivery? This cannot be undone.">
+<button class="btn btn-sm btn-outline-danger">Cancel delivery</button></form>}
+</div>
+@if(t.CurrentStatus=="Delivered") {
+@if (t.Method=="Stripe" && !t.PaidUtc.HasValue) {
+<a class="btn btn-outline-primary" asp-controller="Payments" asp-action="Checkout" asp-route-id="@t.TasksId">@(t.CheckoutId == null ? "Pay with Stripe test card" : "Resume test payment")</a>
+}
+@if (t.Rating == null) {
+<form method="post" asp-action="Review" asp-route-id="@t.TasksId" class="heading">
+<label>Rating<select name="rating" class="form-select" required><option value="">Choose</option>
+@for(int i=5;i>0;i--) { <option value="@i">@i / 5</option> }</select></label>
+<label class="flex-grow-1">Public review<input name="review" class="form-control" required maxlength="500"/></label>
+<button class="btn btn-primary">Submit review</button></form>
+} else { <blockquote>@t.Rating / 5 · @t.Review</blockquote> }
+}
+</section>
+}
+
+
+
+

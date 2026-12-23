@@ -1,0 +1,34 @@
+@model List<Tasks>
+@{
+    var count=Model.Count;
+    var today=LocalClock.Local(DateTime.UtcNow).Date;
+    var receipts=Model.Where(t=>t.PaidUtc!=null && t.CurrentStatus=="Delivered")
+        .Select(t=>new {Day=LocalClock.Local(t.PaidUtc!.Value).Date,t.Amount}).ToList();
+    var region=Model.GroupBy(t=>t.Area.Trim().ToUpperInvariant()).OrderByDescending(g=>g.Count()).FirstOrDefault();
+    string Rate(string status)=>count==0?"—":(Model.Count(t=>t.CurrentStatus==status)/(double)count).ToString("P0");
+}
+<section class="analytics">
+<div>
+<div class="heading"><h2>Collected fees</h2><select aria-label="Revenue period" id="period"><option value="week">Last 7 days</option><option value="month">Last 6 months</option></select></div>
+@foreach(var monthly in new[]{false,true}){
+    var days=monthly?6:7;
+    var start=monthly?new DateTime(today.Year,today.Month,1).AddMonths(-5):today.AddDays(-6);
+    var bars=Enumerable.Range(0,days).Select(i=>monthly?start.AddMonths(i):start.AddDays(i)).Select(day=>
+        new{Day=day,Value=receipts.Where(x=>x.Day>=day && x.Day<(monthly?day.AddMonths(1):day.AddDays(1))).Sum(x=>x.Amount)}).ToList();
+    var max=Math.Max(1,bars.Max(b=>b.Value));
+    <div class="bars" id="@(monthly?"month":"week")" hidden="@monthly">
+    @foreach(var b in bars){
+        <div><span>$@b.Value.ToString("0.##")</span><i style="height:@((int)(100*b.Value/max)+2)px"></i><small>@b.Day.ToString(monthly?"MMM":"ddd")</small></div>
+    }
+    </div>
+}
+<small>Paid orders by collection date · Beirut</small>
+</div>
+<div class="rates">
+<h2>Delivery outcomes</h2>
+<p>Completed <strong>@Rate("Delivered")</strong></p>
+<p>Canceled <strong>@Rate("Canceled")</strong></p>
+<p>Top pickup area <strong>@(region?.Key??"—")</strong></p>
+<p>Pending <strong>@Model.Count(t=>t.CurrentStatus=="Pending")</strong></p>
+</div>
+</section>

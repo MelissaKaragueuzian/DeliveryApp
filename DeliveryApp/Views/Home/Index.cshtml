@@ -1,0 +1,13 @@
+<section class="welcome">
+<p class="text-primary fw-semibold">Local delivery · Lebanon</p>
+<h1>From pickup<br/>to doorstep.</h1>
+<p class="lead">Choose a local driver, compare rates and follow each delivery from acceptance to arrival.</p>
+@if(User.Identity?.IsAuthenticated!=true) {
+<div class="d-flex flex-wrap gap-3">
+<a class="btn btn-primary btn-lg" href="/Client/Register">Send a delivery</a>
+<a class="btn btn-outline-dark btn-lg" href="/Driver/Register">Join as a driver</a>
+</div>
+} else {
+<a class="btn btn-primary" href="@(User.IsInRole("Client") ? "/Client/TrackOrder" : User.IsInRole("Driver") ? "/Driver/ProfileSetup" : "/Admin/Dashboards")">Open my dashboard</a>
+}
+</section>

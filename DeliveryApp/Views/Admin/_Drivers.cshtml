@@ -1,0 +1,16 @@
+@model List<Driver>
+@if(Model.Count == 0) { <p class="empty">No driver requests to show.</p> } else {
+<div class="table-responsive"><table class="table"><thead><tr><th>Driver</th><th>Vehicle &amp; license</th><th>Status</th><th>Change access</th></tr></thead><tbody>
+@foreach(Driver d in Model) {
+<tr><td>@d.Name<br/>All Lebanon</td><td>@d.VehicleType @d.Plate<br/>@d.LicenseDetails</td><td>@(d.State=="Pending" && d.Areas==""?"Incomplete":d.State)</td>
+<td><form method="post" asp-action="Manage" asp-route-id="@d.DriverId" class="d-flex gap-2"><input type="hidden" name="directory" value="@(ViewContext.RouteData.Values["action"]?.ToString()=="Drivers" ? "true" : "false")"/>
+@foreach(var state in new[]{"Approved","Suspended","Blocked"}) {
+if (state != d.State && (state!="Approved" || d.Areas!="")) {
+<button name="state" value="@state" class="btn btn-sm @(state=="Approved"?"btn-outline-primary":"btn-outline-dark")">@(state=="Approved"?"Approve":state=="Blocked"?"Block":"Suspend")</button>
+}
+}
+</form></td></tr>
+}
+</tbody></table></div>
+}
+

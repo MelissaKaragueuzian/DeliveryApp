@@ -1,0 +1,14 @@
+@model List<Notice>
+<div class="heading"><h1>Notifications</h1>
+<form asp-action="Read" method="post"><button class="btn btn-outline-dark">Mark all read</button></form></div>
+@if(!Model.Any()){ <p class="empty">New delivery and support updates will appear here.</p> }
+@foreach(var n in Model) {
+<section class="sheet heading">
+<div><small>@LocalClock.Local(n.Created).ToString("dd MMM · HH:mm") · @(n.Seen?"Read":"Unread")</small>
+<strong>@n.Body</strong>
+@if(n.OrderId!=null){ <a asp-action="Conversation" asp-route-id="@n.OrderId">Open order</a> }
+else { <a href="@(n.Body.StartsWith("Support")?"/Desk/Support":"/Driver/TaskManagement")">View</a> }
+</div>
+@if(!n.Seen){ <form asp-action="Read" asp-route-id="@n.Id" method="post"><button class="btn btn-outline-primary">Mark read</button></form> }
+</section>
+}

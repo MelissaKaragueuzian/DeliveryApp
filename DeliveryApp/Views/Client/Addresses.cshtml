@@ -1,0 +1,9 @@
+@model List<SavedAddress>
+<div class="heading"><h1>Saved addresses</h1><a asp-action="SelectDriver" class="btn btn-primary">New delivery</a></div>
+<p>Save a pickup or drop-off from <a asp-action="TrackOrder">My deliveries</a>. Reuse it in the route planner.</p>
+@if(!Model.Any()){ <p class="empty">No saved places yet.</p> }
+@foreach(var a in Model){
+<form class="sheet heading" method="post" asp-action="RemoveAddress" asp-route-id="@a.Id" data-confirm="Remove this saved address?">
+<div>@a.Label<small>@a.Lat.ToString("F5"), @a.Lng.ToString("F5")</small></div>
+<button class="btn btn-outline-dark">Remove</button></form>
+}

@@ -1,0 +1,13 @@
+@model List<Client>
+<h1>Client accounts</h1>
+@if(Model.Count == 0) { <p class="empty">No clients have registered yet.</p> }
+else {
+<div class="table-responsive"><table class="table"><thead><tr><th>Client</th><th>Account</th><th>Access</th><th>Action</th></tr></thead><tbody>
+@foreach(var client in Model) {
+    bool blocked = ViewBag.Locked.Contains(client.UserId);
+    <tr><td>@client.Name</td><td>#@client.ClientId</td><td>@(blocked?"Blocked":"Active")</td>
+    <td><form asp-action="Access" asp-route-id="@client.ClientId" method="post">
+    <button name="block" value="@(blocked?"false":"true")" class="btn btn-sm btn-outline-dark">@(blocked?"Restore access":"Block client")</button></form></td></tr>
+}
+</tbody></table></div>
+}

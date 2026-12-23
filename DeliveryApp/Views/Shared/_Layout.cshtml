@@ -1,0 +1,44 @@
+@inject IConfiguration Configuration
+@{
+    var signed = User.Identity?.IsAuthenticated == true;
+    var role = User.IsInRole("Administrator") ? "Administrator" : User.IsInRole("Driver") ? "Driver" : "Client";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="google-maps-browser-key" content="@Configuration["GoogleMaps:BrowserKey"]"/>
+<script src="~/js/google-map.js" asp-append-version="true"></script>
+<title>RouteFlow · @ViewContext.RouteData.Values["action"]</title>
+<link rel="icon" href="/Delivery.png"/>
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="~/fonts/icons.css"/>
+
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+<link rel="stylesheet" href="~/css/operations.css" asp-append-version="true"/>
+<link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true"/>
+</head>
+<body class="@(signed?"workspace":"authentication")">
+@if (signed) {
+<partial name="_LoginPartial"/>
+<header class="topbar">
+<button type="button" aria-label="Navigation" aria-controls="sidebar" aria-expanded="false" id="toggle"><i class="ri-menu-line"></i></button>
+<strong>@role</strong><span id="connection" class="live">Connecting</span><span class="identity"><i class="ri-user-line"></i>@User.Identity?.Name</span>
+</header>
+}
+<main>
+<div class="event-toast" hidden role="status"><a href="/Desk/Inbox">New update · Open notifications</a><button type="button" aria-label="Dismiss">×</button></div>
+@if(TempData["Message"] is string message) { <div role="status" class="alert">@message</div> }
+<div asp-validation-summary="All" role="alert" class="text-danger"></div>
+@RenderBody()
+</main>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@if(signed){
+<script src="~/lib/signalr/signalr.min.js"></script>
+<script src="~/js/operations.js" asp-append-version="true"></script>
+}
+@await RenderSectionAsync("Scripts", required:false)
+</body></html>
+
+

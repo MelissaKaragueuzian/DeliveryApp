@@ -1,0 +1,24 @@
+@model List<Tasks>
+@{ var paid = Model.Where(t=>t.PaidUtc.HasValue && t.CurrentStatus=="Delivered").ToList(); }
+<h1>Delivery reports</h1>
+<form method="get" class="heading">
+<label>Requested from (UTC)<input class="form-control" type="date" name="startDate" value="@Context.Request.Query["startDate"]"/></label>
+<label>Through<input class="form-control" type="date" name="endDate" value="@Context.Request.Query["endDate"]"/></label>
+<button class="btn btn-primary">Apply dates</button><button class="btn btn-outline-dark" name="export" value="true">Download CSV</button><a asp-action="Report">All dates</a></form>
+<section class="sheet"><h2>Collected fees · $@paid.Sum(t=>t.Amount).ToString("F2")</h2>@paid.Count paid deliveries across @Model.Count requests</section>
+@if (Model.Count == 0) { <p class="empty">No deliveries match this period.</p> }
+<partial name="_Analytics" model="Model"/>
+<h2>Driver performance</h2>
+<div class="table-responsive"><table class="table"><thead><tr><th>Driver</th><th>Assigned</th><th>Delivered</th><th>Canceled</th><th>Rating / 5</th></tr></thead><tbody>
+@foreach(var g in Model.GroupBy(t=>t.DriverId)) {
+<tr><td>@(g.First().Driver?.Name ?? "Awaiting driver")</td><td>@g.Count()</td><td>@g.Count(t=>t.CurrentStatus=="Delivered")</td><td>@g.Count(t=>t.CurrentStatus=="Canceled")</td><td>@(g.Average(t=>t.Rating)?.ToString("F1") ?? "—")</td></tr>
+}
+</tbody></table></div>
+<div class="fields"><section><h2>Client spending</h2>
+@foreach(var g in paid.GroupBy(t=>t.ClientId)) { <p>@g.First().Client.Name · $@g.Sum(t=>t.Amount).ToString("F2")</p> }
+</section><section><h2>Monthly demand</h2>
+@foreach(var g in Model.OrderByDescending(t=>t.CreatedUtc).GroupBy(t=>new { Month=t.CreatedUtc.ToString("yyyy-MM"), Area=t.Area.ToUpperInvariant() })) {
+<p>@g.Key.Month · @g.Key.Area · @g.Count() requests</p>
+}
+</section></div>
+

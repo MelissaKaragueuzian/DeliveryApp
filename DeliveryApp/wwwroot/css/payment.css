@@ -1,0 +1,36 @@
+.pay-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:1.5rem;align-items:start}
+.pay-grid .sheet{min-width:0;overflow-wrap:anywhere}
+.pay-grid h2{margin:.8rem 0;font-size:1.25rem}
+.pay-row,.pay-label{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.pay-label{font-weight:600}
+.pay-label span{background:#fff0f3;color:var(--brand);border-radius:25px;padding:.32rem .8rem;font-size:.8rem}
+.pay-grid summary,.flip-label{cursor:pointer;color:var(--brand)}
+.pay-total{padding:1rem 0;margin-top:.8rem;border-top:1px solid #eadfe2}
+.pay-total strong{font-size:1.5rem}
+#flip,.flip-label,.examples button{background:none;border:0;padding:0;display:block;margin:auto}
+#flip{width:100%;max-width:410px;aspect-ratio:1.59;perspective:1050px;color:white;text-align:left;container-type:inline-size}
+.plastic,.face{display:block;width:100%;height:100%;border-radius:5cqw}
+.plastic{position:relative;transform-style:preserve-3d;transition:transform .68s cubic-bezier(.2,.7,.2,1)}
+#flip[aria-pressed=true] .plastic,.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:6%;background:radial-gradient(ellipse at 105% 4%,#ff839555 0 28%,transparent 28.3% 37%,#ff92ae29 37.3% 49%,transparent 49.3%),linear-gradient(128deg,#8e0327,#dc0934 49%,#f42e46 72%,#ae002d);box-shadow:inset 0 1px 2px #fff6,0 12px 24px #72001e33;font-size:3.55cqw;letter-spacing:.05em}
+.face .pay-label{font-size:5cqw}
+.face i{transform:rotate(90deg)}
+.face small{display:block;font-size:2.6cqw;color:#ffe1e5;margin-bottom:.5cqw}
+.chip{width:14%;aspect-ratio:1.32;border-radius:2cqw;background:linear-gradient(90deg,transparent 28%,#917037 29% 30%,transparent 31% 69%,#917037 70% 71%,transparent 72%),repeating-linear-gradient(0deg,transparent 0 30%,#a3874e 31% 33%),linear-gradient(135deg,#96773a,#fff6bf,#d1ae62,#fff4b5);box-shadow:0 1px 2px #55000066}
+.digits{font-size:5.4cqw;letter-spacing:.15em;white-space:pre;text-shadow:0 2px 1px #7007}
+.band{height:26%;background:linear-gradient(#121215,#353237);margin:1cqw -6.8% 0}
+.signature{background:repeating-linear-gradient(-30deg,#f6f5ef 0 3px,#e5e5df 3px 5px);color:#232323;padding:2.4cqw;text-align:right;border-radius:1cqw}
+.flip-label{margin-top:1.4rem;font-size:.88rem}
+.examples{background:#fff5f6;padding:.8rem;border-radius:12px;margin:1rem 0;font-size:.85rem}
+.examples button{display:flex;padding:.55rem 0;width:100%;color:#33161c}
+#pay{width:100%;margin:1.25rem 0 .6rem}
+#pay-status{margin:.8rem 0;color:var(--brand)}
+#pay-status.busy:before{content:"";display:inline-block;vertical-align:middle;width:1.1rem;height:1.1rem;margin-right:.55rem;border:2px solid #ffd5de;border-top-color:#d51036;border-radius:50%;animation:pay-spin .7s linear infinite}
+#paid{text-align:center;padding:2rem 0}
+#paid svg{width:72px;fill:#d51036}
+#paid path{fill:none;stroke:white;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:54;animation:pay-tick .55s ease-out}
+@keyframes pay-tick{from{stroke-dashoffset:54}to{stroke-dashoffset:0}}
+@keyframes pay-spin{to{transform:rotate(360deg)}}
+@media(max-width:960px){.pay-grid{grid-template-columns:minmax(0,1fr);gap:.6rem}}
+@media(prefers-reduced-motion:reduce){.plastic,#paid path,#pay-status.busy:before{animation:none;transition:none}}
+

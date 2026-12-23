@@ -1,0 +1,54 @@
+@model List<Tasks>
+<link rel="stylesheet" href="~/css/dispatch.css" asp-append-version="true"/>
+<div id="dispatch">
+  <div id="dispatch-map" aria-label="Driver delivery map"></div>
+  <div class="map-actions"><button class="btn btn-primary" id="locate-driver" disabled="@(ViewBag.Online!=true)">Share location</button><form method="post" asp-action="Availability"><button class="btn btn-light" name="online" value="@(ViewBag.Online==true?"false":"true")">@(ViewBag.Online==true?"Go offline":"Go online")</button></form><button class="btn btn-light" id="full-map">Full screen</button></div>
+  <div class="dispatch-panel">
+    <details open><summary><strong>Deliveries</strong> <span id="dispatch-count"></span></summary>
+    <p id="dispatch-feedback" role="status"></p>
+    <div id="dispatch-map-status" role="status"></div><div id="dispatch-nearby"></div><div id="dispatch-incoming"></div>
+    <div id="dispatch-reserved"></div>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="show-all-routes">All deliveries</button>
+    <div id="dispatch-route-status" role="status" aria-live="polite"></div>
+    <section id="navigation-guide" class="navigation-guide" hidden>
+      <strong id="navigation-stage"></strong>
+      <div id="navigation-metrics"></div>
+      <p id="navigation-instruction" aria-live="polite"></p>
+      <div id="navigation-alternatives" class="navigation-alternatives"></div>
+    </section>
+    <div id="dispatch-sequence"></div>
+    <div id="dispatch-detail"></div>
+    <form id="dispatch-token" method="post" asp-action="AcceptRequest" hidden></form>
+    </details>
+  </div>
+</div>
+<script src="~/js/navigation.js" defer asp-append-version="true"></script>
+<script src="~/js/dispatch.js" defer asp-append-version="true"></script>
+<details class="dispatch-history"><summary>Manage order statuses, delivery PINs and history</summary>
+<div class="heading"><h1>Assigned deliveries</h1><label>Schedule · Beirut<input id="schedule" class="form-control" type="date"/></label></div>
+<input class="form-control mb-3" id="orderSearch" type="search" aria-label="Search deliveries" placeholder="Search requests, routes or status"/>
+@if (!Model.Any()) { <p>No assignments yet.</p> }
+@foreach (var t in Model) {
+<section class="sheet order" data-day="@LocalClock.Local(t.ScheduledUtc??t.CreatedUtc).ToString("yyyy-MM-dd")">
+<partial name="_Delivery" model="t"/>
+<p>@t.Client.Name · @t.Client.ContactInformation · <a href="/Desk/Conversation/@t.TasksId">Messages</a></p>
+<div class="d-flex flex-wrap gap-2">
+@foreach(var next in t.NextSteps()) {
+    var cash = next == "Delivered" && t.Method == "Cash";
+    <form method="post" asp-action="UpdateTaskStatus" enctype="multipart/form-data" data-confirm="@(next=="Canceled"?"Decline or cancel this request?":"")">
+        @if(next=="Delivered"){
+        <div class="fields">
+        <label>Client PIN<input class="form-control" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"/></label>
+        <label>Proof photo (optional JPEG, 2 MB)<input class="form-control" name="photo" type="file" accept="image/jpeg"/></label></div>
+        }
+        <input type="hidden" name="id" value="@t.TasksId"/>
+        @if (cash) { <label><input type="checkbox" name="collected" value="true" required/> Cash collected</label> }
+        <button class="btn @(next=="Canceled" ? "btn-outline-danger" : "btn-primary")" name="status" value="@next">@(next=="Canceled" && t.CurrentStatus=="Pending"?"Reject":next)</button>
+    </form>
+}
+</div>
+</section>
+}
+
+</details>
+

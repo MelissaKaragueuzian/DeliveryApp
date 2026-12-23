@@ -1,0 +1,9 @@
+@model List<Tasks>
+<div class="heading"><h1>Deliveries &amp; transactions</h1></div>
+<partial name="_Orders" model="Model"/>
+<section class="sheet">
+<h2>Delivery maps</h2>
+@foreach(var t in Model.Where(t=>t.PickupLatitude.HasValue&&t.DropoffLatitude.HasValue).OrderByDescending(t=>t.TasksId)){
+<div class="admin-map-entry"><strong>#@t.TasksId · @t.Pickup → @t.Dropoff</strong> <span class="status" data-state="@t.CurrentStatus">@t.CurrentStatus</span><partial name="_DeliveryMap" model="t"/></div>
+}
+</section>

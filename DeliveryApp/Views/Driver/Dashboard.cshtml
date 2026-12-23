@@ -1,0 +1,38 @@
+@model List<Tasks>
+@{ Driver d = ViewBag.Driver; }
+<div class="heading"><h1>Driver dashboard</h1>
+@if(d.State=="Approved"){<form method="post" asp-action="Availability"><button name="online" value="@(d.Available?"false":"true")" class="btn btn-outline-dark">@(d.Available?"Go offline":"Go online")</button></form>}<a class="btn btn-primary" asp-action="ProfileSetup">Edit profile</a></div>
+<div class="stats">
+@foreach (var state in new[]{"Awaiting price","Awaiting customer confirmation","Confirmed","Heading to pickup","Arrived at pickup","Picked up","Out for delivery","Arrived at destination","Delivered"}) {
+<div>@state<b>@Model.Count(t=>t.CurrentStatus==state)</b></div>
+}
+</div>
+@{
+    var today=LocalClock.Local(DateTime.UtcNow).Date;
+    decimal Earnings(DateTime since)=>Model.Where(t=>t.PaidUtc.HasValue && t.CurrentStatus=="Delivered" && LocalClock.Local(t.PaidUtc.Value)>=since).Sum(t=>t.Amount);
+}
+<section class="earnings">
+<div>Today<b>$@Earnings(today).ToString("F2")</b></div>
+<div>This week<b>$@Earnings(today.AddDays(-(((int)today.DayOfWeek+6)%7))).ToString("F2")</b></div>
+<div>This month<b>$@Earnings(new DateTime(today.Year,today.Month,1)).ToString("F2")</b></div>
+<div>Average rating<b>@(Model.Average(t=>t.Rating)?.ToString("F1")??"—") / 5</b></div>
+</section>
+<div class="fields summary">
+<section><h2>@d.Name · @d.State</h2>
+<p>@d.VehicleType · @d.Plate</p>
+<p>@(d.Available && d.OnDuty() && d.State=="Approved" ? "On duty" : "Off duty") · @d.AvailabilityHours h Beirut</p>
+<p>All Lebanon</p></section>
+<section><h2>Recorded earnings</h2>
+<strong class="amount">$@Model.Where(t=>t.PaidUtc!=null && t.CurrentStatus=="Delivered").Sum(t=>t.Amount).ToString("F2")</strong>
+<p>Current rate · $@d.Pricing.Rate.ToString("F2") @(d.PricingModel=="perKm"?"/ km":"fixed")</p></section>
+</div>
+@if(d.State=="Approved") {
+<div class="heading"><h2>Current assignments</h2><a asp-action="TaskManagement">Manage tasks →</a></div>
+<partial name="_Orders" model="Model.Where(t=>t.NextSteps().Length>0).ToList()"/>
+<h2>Reviews</h2>
+@if(!Model.Any(t=>t.Rating!=null)){<p>Your first review will appear here.</p>}
+@foreach(var t in Model.Where(t=>t.Rating!=null).Take(3)){<blockquote><b>@t.Rating / 5</b>@t.Review</blockquote>}
+<h2>Recent history</h2><partial name="_Orders" model="Model.Where(t=>t.NextSteps().Length==0).Take(4).ToList()"/>
+} else { <p class="empty">Assignments are available once your profile is complete and approved.</p> }
+
+

@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<h1>We couldn’t load this page</h1>
+<p>Please try again. If you were paying, check payment history before retrying.</p>
+<a class="btn btn-primary" href="/">Return home</a>
+@if(User.IsInRole("Client")){ <a class="btn btn-outline-primary" href="/Payments/History">Payment history</a> }
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>Request ID:</strong> <code>@Model.RequestId</code>
+    </p>
+}

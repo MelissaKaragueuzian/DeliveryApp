@@ -1,0 +1,10 @@
+.workspace { padding-left:222px; background:white; }
+.workspace main, .topbar { max-width:1400px; margin:auto; padding:1.7rem clamp(1rem,3.4vw,3.6rem); }
+.topbar { display:flex; align-items:center; gap:1rem; border-bottom:1px solid #eee; padding-block:1.05rem; }
+.identity { margin-left:auto; display:flex; gap:.6rem; align-items:center; min-width:0; font-size:.82rem; }
+#toggle { display:none; background:none; border:0; }
+@media(max-width:900px) {
+.workspace { padding-left:0; }
+#toggle { display:block; font-size:1.4rem; }
+.identity { font-size:.72rem; }
+}

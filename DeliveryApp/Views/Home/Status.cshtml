@@ -1,0 +1,4 @@
+@model int
+<h1>@(Model == 403 ? "Access restricted" : Model == 404 ? "Page unavailable" : "Request unavailable")</h1>
+<p>@(Model == 403 ? "Check your role and driver approval status." : "Check your request or reload to see the latest details.")</p>
+<a class="btn btn-primary" href="/">Return home</a>

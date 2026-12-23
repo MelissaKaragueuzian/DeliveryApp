@@ -1,0 +1,18 @@
+@model Profile
+<h1>Driver profile <span class="status">@ViewBag.State</span></h1>
+<p>Changes to your name, vehicle or license require approval. Set hours from 0 to 24 for all day.</p>
+<form class="sheet fields" method="post" asp-action="ProfileSetup">
+<div><label asp-for="Name"></label><input class="form-control" asp-for="Name" /></div>
+<div><label asp-for="ContactInformation"></label><input class="form-control" asp-for="ContactInformation" /></div>
+<div><label asp-for="VehicleType"></label><input class="form-control" asp-for="VehicleType" /></div>
+<div><label asp-for="Plate"></label><input class="form-control" asp-for="Plate" /></div>
+<div><label asp-for="LicenseDetails"></label><input class="form-control" asp-for="LicenseDetails" /></div>
+<input name="Areas" type="hidden" value="All Lebanon"/><p>Service coverage · All Lebanon</p>
+<div><label asp-for="Start"></label><input class="form-control" asp-for="Start" /></div>
+<div><label asp-for="End"></label><input class="form-control" asp-for="End" /></div>
+<div><label asp-for="PricingModel"></label><select class="form-select" asp-for="PricingModel"><option value="fixed">Fixed delivery fee</option><option value="perKm">Per kilometre</option></select></div>
+<div><label asp-for="Rate"></label><input class="form-control" type="number" step=".01" asp-for="Rate"/></div>
+<label><input asp-for="Available"/> Available for requests</label>
+<button class="btn btn-primary">Save profile</button>
+</form>
+

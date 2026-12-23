@@ -1,0 +1,12 @@
+@model List<Promotion>
+<h1>Promo codes</h1><p>Active codes apply to new quotes. Each order can use one code.</p>
+<form class="sheet heading" asp-action="Promote" method="post">
+<label>Code<input name="code" required pattern="[A-Za-z0-9]{3,20}" title="3–20 letters or numbers" class="form-control"/></label>
+<label>Discount (%)<input name="percent" type="number" min="1" max="80" required class="form-control"/></label>
+<button class="btn btn-primary">Create code</button></form>
+@foreach(var p in Model){
+<form method="post" asp-action="Toggle" class="heading sheet">
+<strong>@p.Code · @p.Percent% · @(p.Active?"Active":"Paused")</strong>
+<button name="code" value="@p.Code" class="btn btn-outline-dark">@(p.Active?"Pause":"Activate")</button>
+</form>
+}

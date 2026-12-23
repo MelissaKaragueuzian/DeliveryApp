@@ -1,0 +1,16 @@
+@model List<Tasks>
+@{ ViewData["Title"]="Payment history"; }
+<div class="heading"><h1>Payment history</h1><a asp-controller="Client" asp-action="TrackOrder">My deliveries</a></div>
+<div class="sheet table-responsive">
+@if(Model.Count==0){<p>Delivered orders will appear here.</p>}else{
+<table class="table"><thead><tr><th>Delivery</th><th>Driver</th><th>Method</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+@foreach(var t in Model){
+<tr><td>#@t.TasksId</td><td>@(t.Driver?.Name ?? "Awaiting driver")</td><td>@(t.Method=="Stripe"?"Stripe test":"Cash")</td><td>$@t.Amount.ToString("F2")</td>
+<td>@(t.PaidUtc is DateTime paid ? "Paid · "+paid.ToString("dd MMM yyyy HH:mm")+" UTC" : "Unpaid")</td>
+<td>@if(t.PaidUtc!=null){<a href="/Desk/Receipt/@t.TasksId">PDF receipt</a>}
+else if(t.Method=="Stripe"){<a asp-action="Checkout" asp-route-id="@t.TasksId">Pay by card</a>}</td></tr>
+}
+</tbody></table>}
+</div>
+

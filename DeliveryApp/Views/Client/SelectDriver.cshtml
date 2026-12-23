@@ -1,0 +1,65 @@
+@model RequestForm
+<h1>New Delivery</h1>
+<link rel="stylesheet" href="~/css/booking.css" asp-append-version="true"/>
+<form id="booking" method="post" asp-action="Create" class="sheet" enctype="multipart/form-data">
+<input asp-for="PickupLatitude" type="hidden"/><input asp-for="PickupLongitude" type="hidden"/>
+<input asp-for="DropoffLatitude" type="hidden"/><input asp-for="DropoffLongitude" type="hidden"/>
+<div class="planner">
+<div class="stops">
+
+@if(ViewBag.Addresses is List<SavedAddress> places && places.Count>0){
+<label for="saved">Apply to selected stop</label>
+<select class="form-select" id="saved"><option value="">Choose a saved place</option>
+@foreach(var a in places){<option value="@a.Id" data-lat="@a.Lat.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@a.Lng.ToString(System.Globalization.CultureInfo.InvariantCulture)">@a.Label</option>}
+</select>}
+
+@foreach(var stop in new[]{"Pickup","Dropoff"}) {
+    var title = stop=="Pickup" ? "Pickup" : "Drop-off";
+    <section data-stop="@stop">
+    <button class="pin-mode" type="button" aria-pressed="@(stop=="Pickup"?"true":"false")"><span>@(stop=="Pickup"?"A":"B")</span> @title</button>
+    <div class="search-row">
+    <input id="@stop" name="@stop" value="@(stop=="Pickup"?Model.Pickup:Model.Dropoff)" class="form-control" aria-label="@title address" placeholder="Search a street or landmark" maxlength="180" autocomplete="off" required/>
+    <button type="button" class="search btn btn-outline-dark" aria-label="Search @title"><i class="ri-search-line" aria-hidden="true"></i></button>
+    </div>
+    <div class="places"></div>
+    <small class="pin-coords" aria-live="polite">Select a location.</small>
+    <details class="location-details"><summary>Enter coordinates manually</summary><label>Latitude<input class="form-control manual-lat" type="number" step="any"/></label><label>Longitude<input class="form-control manual-lng" type="number" step="any"/></label><button type="button" class="btn btn-outline-primary manual-location">Set location</button></details>
+    </section>
+}
+<button type="button" class="locate"><i class="ri-focus-3-line"></i> Use current location for <span>pickup</span></button>
+
+</div>
+<div>
+<div id="route-map" aria-label="Delivery map of Lebanon"></div><p id="map-status" role="status"></p>
+
+</div>
+</div>
+
+<div class="booking-route" aria-live="polite">
+    <div class="route-metrics"><span>Road distance <strong id="km">—</strong></span><span>Driving time <strong id="duration">—</strong></span></div>
+    <div id="booking-alternatives" class="map-route-options"></div>
+    <p id="route-feedback" role="status"></p>
+    <div id="road-suggestions" class="map-route-options"></div>
+    <button id="retry-route" type="button" class="btn btn-sm btn-outline-primary" hidden>Retry route</button>
+</div>
+<label asp-for="DeliveryDetails">What are you delivering?</label><textarea asp-for="DeliveryDetails" class="form-control" maxlength="300" required placeholder="Describe the parcel"></textarea>
+<label for="photo">Delivery photo (optional)</label><input id="photo" name="photo" type="file" accept="image/jpeg" class="form-control"/>
+<div class="pickup-choice"><label><input type="radio" name="pickupMode" value="now" checked/> Pickup now</label><label><input type="radio" name="pickupMode" value="scheduled"/> Scheduled pickup</label></div>
+<label id="schedule-field" hidden>Pickup time · Beirut<input asp-for="Scheduled" type="datetime-local" class="form-control"/></label>
+<details class="additional-details"><summary>Additional details</summary><div class="fields">
+<label>Category<select class="form-select" asp-for="Category">
+@foreach(var category in new[]{"Parcel","Documents","Food","Fragile","Groceries"}){<option>@category</option>}
+</select></label>
+<label>Weight (kg)<input class="form-control" asp-for="WeightKg" type="number" min=".01" max="100" step=".01" /></label>
+<fieldset class="dimensions"><legend>Size in cm (optional)</legend>
+<label>Length<input class="form-control" asp-for="LengthCm" min="1" max="200"/></label>
+<label>Width<input class="form-control" asp-for="WidthCm" min="1" max="200"/></label>
+<label>Height<input class="form-control" asp-for="HeightCm" min="1" max="200"/></label></fieldset>
+<label>Instructions<textarea class="form-control" asp-for="Instructions" maxlength="400" placeholder="Entrance or handling notes"></textarea></label>
+</div></details>
+<button class="btn btn-primary" id="book" disabled>Find my driver</button>
+</form>
+@section Scripts {
+<script src="~/js/booking.js" asp-append-version="true"></script>
+}
+

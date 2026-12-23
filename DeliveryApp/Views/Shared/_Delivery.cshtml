@@ -1,0 +1,19 @@
+@model Tasks
+<h2>#@Model.TasksId · @Model.Pickup → @Model.Dropoff <span class="status" data-state="@Model.CurrentStatus">@(Model.CurrentStatus=="Available"?"Searching for a driver":Model.CurrentStatus=="Canceled"?"Cancelled":Model.CurrentStatus)</span></h2>
+<p>@Model.DeliveryDetails @if(Model.DrivingMinutes!=null){<text>· @Model.Distance km</text>} · @Model.CreatedUtc.ToString("dd MMM yyyy HH:mm") UTC</p>
+@if(Model.Amount>0 && Model.CurrentStatus is not ("Available" or "Awaiting price" or "Awaiting customer confirmation")){<strong>$@Model.Amount · @Model.Method · @(Model.PaidUtc.HasValue ? "Paid" : Model.CurrentStatus == "Canceled" ? "Voided" : "Unpaid")</strong>}
+@if(Model.RequestPhoto!=null){<a href="/Desk/RequestPhoto/@Model.TasksId" target="_blank" rel="noopener">View package photo</a>}
+@if (Model.DrivingMinutes is int minutes) {
+    <p>Estimated drive · @minutes min</p>
+    <details><summary>Selected map pins</summary>
+    <p>Pickup · @Model.PickupLatitude?.ToString("F5"), @Model.PickupLongitude?.ToString("F5")<br/>
+    Drop-off · @Model.DropoffLatitude?.ToString("F5"), @Model.DropoffLongitude?.ToString("F5")</p></details>
+}
+@if(Model.Category!=null){
+    <p>@Model.Category · @Model.WeightKg kg @Model.Dimensions</p>
+    @if(Model.Instructions!=null){<p>Instructions · @Model.Instructions</p>}
+    @if(Model.ScheduledUtc!=null){<p>Pickup · @LocalClock.Local(Model.ScheduledUtc.Value).ToString("dd MMM yyyy HH:mm") Beirut</p>}
+    @if(Model.PriceBasis!=null){<small>@Model.PriceBasis · Subtotal $@((Model.Amount+(Model.Discount??0)).ToString("F2")) · Discount $@((Model.Discount??0).ToString("F2")) @Model.Promo</small>}
+}
+@if(Model.HasProof){<a href="/Desk/Download/@Model.TasksId?proof=true">Download proof of delivery</a>}
+<partial name="_DeliveryMap" model="Model"/>

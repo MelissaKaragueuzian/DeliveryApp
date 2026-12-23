@@ -1,0 +1,13 @@
+@model Credentials
+<section class="login-card">
+<form class="login-box" asp-controller="Account" asp-action="Login" method="post">
+<h1>Welcome back</h1><p>Please enter your details to log in.</p>
+<div><label asp-for="Email"></label><div class="input-box"><i class="ri-mail-line"></i><input asp-for="Email" class="form-control" placeholder="Enter your email" autocomplete="email" required/></div></div>
+<div><label asp-for="Password"></label><div class="input-box"><i class="ri-lock-2-line"></i><input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="current-password" required/>
+<button type="button" aria-label="Show password" class="reveal"><i class="ri-eye-line"></i></button></div></div>
+<label class="remember"><input asp-for="RememberMe"/> Remember me</label>
+<button class="btn btn-primary">Sign in</button>
+<p>Don’t have an account? <a href="/Account/Register">Sign up for free!</a></p>
+</form>
+<div class="delivery-box"><img src="/Delivery.png" alt="Courier riding a red delivery scooter"/><strong>RouteFlow</strong><span>Smart Delivery Management System</span></div>
+</section>

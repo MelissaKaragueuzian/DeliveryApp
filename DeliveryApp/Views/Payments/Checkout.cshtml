@@ -1,0 +1,54 @@
+@model Tasks
+@{ ViewData["Title"]="Test payment"; }
+<link rel="stylesheet" href="~/css/payment.css" asp-append-version="true"/>
+<div class="heading"><h1>Pay for delivery</h1><a asp-action="History">Payment history</a></div>
+<div class="pay-grid">
+<section class="sheet pay-summary">
+<div class="pay-label">Delivery #@Model.TasksId <span>Test mode</span></div>
+<h2>@Model.Pickup <i class="ri-arrow-right-line"></i> @Model.Dropoff</h2>
+<p>@(Model.Driver?.Name ?? "Awaiting driver") · @Model.Distance km</p>
+<details><summary>Price breakdown</summary>
+<div class="pay-row"><span>@Model.PriceBasis</span><span>$@((Model.Amount+(Model.Discount??0)).ToString("F2"))</span></div>
+@if(Model.Discount>0){<div class="pay-row"><span>Discount · @Model.Promo</span><span>−$@Model.Discount.Value.ToString("F2")</span></div>}
+</details>
+<div class="pay-row pay-total"><b>Total in USD</b><strong>$@Model.Amount.ToString("F2")</strong></div>
+<button type="button" id="flip" aria-pressed="false" aria-label="Flip test card">
+<span class="plastic" aria-hidden="true">
+<span class="face front"><span class="pay-label"><b>RouteFlow</b><i class="ri-wifi-line"></i></span>
+<span class="chip"></span><span class="digits">••••  ••••  ••••  ••••</span>
+<span class="pay-row"><span><small>Cardholder</small>YOUR NAME</span><span><small>Expires</small>MM / YY</span></span></span>
+<span class="face back"><span class="band"></span><span class="signature">CVC　•••</span><b>RouteFlow · Test card</b></span>
+</span>
+</button>
+<button id="flip-label" class="flip-label" type="button"><i class="ri-arrow-left-right-line"></i> Flip card</button>
+</section>
+<section class="sheet pay-panel">
+<div id="entry">
+<h2>Credit or debit card</h2>
+<p>Use a Stripe test card only. No real money moves.</p>
+<details class="examples"><summary>Copy a test card number</summary>
+@foreach(var card in new[]{("Visa","4242 4242 4242 4242"),("Visa debit","4000 0566 5566 5556"),("Declined","4000 0000 0000 0002")}){
+<button class="pay-row" type="button" data-copy="@card.Item2"><b>@card.Item1</b><span>@card.Item2 <i class="ri-file-copy-line"></i></span></button>}
+<small>Use any future expiry and any three-digit CVC.</small><div id="copied" role="status"></div>
+</details>
+<form asp-action="Session" asp-route-id="@Model.TasksId" method="post" id="payment-form">
+<div id="stripe-field"></div>
+<button class="btn btn-primary" id="pay" disabled>Pay $@Model.Amount.ToString("F2")</button>
+</form>
+<small><i class="ri-lock-line"></i> Stripe receives your account email. Card details go directly to Stripe.</small>
+</div>
+<div role="status" id="pay-status" aria-live="polite"></div>
+<button class="btn btn-outline-primary" type="button" id="retry" hidden>Retry payment</button>
+<div id="paid" hidden>
+<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M16 33l11 11 22-24"/></svg>
+<h2>Payment verified</h2>
+<p>$@Model.Amount.ToString("F2") paid for delivery #@Model.TasksId</p>
+<a class="btn btn-primary" href="/Desk/Receipt/@Model.TasksId">Download PDF receipt</a>
+</div>
+</section>
+</div>
+@section Scripts {
+<script src="https://js.stripe.com/endive/stripe.js"></script>
+<script src="~/js/payment.js" asp-append-version="true"></script>
+}
+

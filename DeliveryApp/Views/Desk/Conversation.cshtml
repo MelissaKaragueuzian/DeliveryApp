@@ -1,0 +1,20 @@
+@model List<ChatLine>
+@using System.Security.Claims
+@{ Tasks t=ViewBag.Order; }
+<div class="heading"><h1>Delivery #@t.TasksId</h1><a href="@(User.IsInRole("Driver")?"/Driver/TaskManagement":"/Client/TrackOrder")">Back to deliveries</a></div>
+<partial name="_Delivery" model="t"/>
+<section class="sheet"><h2>Messages</h2>
+<div id="conversation" data-order="@t.TasksId" aria-live="polite">
+@if(!Model.Any()){ <p>No messages yet. Keep your PIN private until handoff.</p> }
+@foreach(var m in Model){
+<p class="bubble @(m.Author==User.FindFirstValue(ClaimTypes.NameIdentifier)?"mine":"")">
+<small>@(m.Author==t.Driver?.UserId?"Driver":"Client") · @LocalClock.Local(m.Created).ToString("dd MMM HH:mm")</small>@m.Body</p>
+}
+</div>
+@if(t.NextSteps().Any()){
+<form asp-action="Send" asp-route-id="@t.TasksId" method="post" class="input-group">
+<input name="body" aria-label="Message" class="form-control" required maxlength="500" placeholder="Write a message"/>
+<button class="btn btn-primary">Send</button></form>
+} else { <small>Conversation closed.</small> }
+</section>
+

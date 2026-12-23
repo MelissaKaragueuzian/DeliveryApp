@@ -1,0 +1,44 @@
+@model List<Tasks>
+@{
+    List<Driver> drivers = ViewBag.Drivers;
+    var pending = drivers.Where(d => d.State=="Pending" && d.Plate!="").ToList();
+    var reviews = Model.Where(t => t.Rating.HasValue).Take(4).ToList();
+    var revenue = Model.Where(t => t.PaidUtc!=null && t.CurrentStatus=="Delivered").Sum(t=>t.Amount);
+}
+<div class="heading"><h1>Admin dashboard</h1><a class="btn btn-primary" asp-action="Report">View reports</a></div>
+<p>@ViewBag.Users registered users · @Model.Count deliveries · <a href="/Desk/Support">@ViewBag.Tickets open support requests</a></p>
+<div class="stats">
+<div>Clients<b>@ViewBag.Clients</b></div>
+<div>Drivers<b>@drivers.Count</b></div>
+<div>Approved drivers<b>@drivers.Count(d=>d.State=="Approved")</b></div>
+<div>Pending approvals<b>@pending.Count</b></div>
+<div>Active deliveries<b>@Model.Count(t=>t.CurrentStatus is "Confirmed" or "Accepted" or "Heading to pickup" or "Arrived at pickup" or "Picked up" or "Out for delivery" or "Arrived at destination" or "In Progress")</b></div>
+<div>Completed<b>@Model.Count(t=>t.CurrentStatus=="Delivered")</b></div>
+<div>Canceled<b>@Model.Count(t=>t.CurrentStatus=="Canceled")</b></div>
+<div>Recorded revenue<b>$@revenue.ToString("F2")</b></div>
+</div>
+<partial name="_Analytics" model="Model"/>
+<div class="heading"><h2>Recent deliveries</h2><a asp-action="Deliveries">All transactions →</a></div>
+<partial name="_Orders" model="Model.Take(5).ToList()"/>
+<div class="heading"><h2>Driver approvals</h2><a asp-action="Drivers">Manage drivers →</a></div>
+<partial name="_Drivers" model="pending"/>
+<h2>Recent reviews</h2>
+@if(reviews.Count==0) { <p class="empty">Reviews will appear after clients rate a delivery.</p> }
+@foreach(var t in reviews) { <blockquote><b>#@t.TasksId · @(t.Driver?.Name ?? "Awaiting driver") · @t.Rating / 5</b> @t.Review</blockquote> }
+
+
+<section class="sheet"><h2>Dispatch settings</h2>
+@{DispatchSettings settings=ViewBag.DispatchSettings;}
+<form method="post" asp-action="ConfigureDispatch" class="fields">
+<label>Reminder interval (seconds)<input class="form-control" name="reminderSeconds" type="number" min="15" max="3600" value="@settings.ReminderSeconds" required/></label>
+<label>Reservation length (minutes)<input class="form-control" name="reservationMinutes" type="number" min="1" max="60" value="@settings.ReservationMinutes" required/></label>
+<label>Nearby radius (km)<input class="form-control" name="nearbyRadiusKm" type="number" min=".2" max="20" step=".1" value="@settings.NearbyRadiusKm" required/></label>
+<button class="btn btn-primary">Save settings</button></form>
+<h3>Dispatch overview</h3><p>@drivers.Count(d=>d.Available&&d.State=="Approved") online · @Model.Count(t=>t.CurrentStatus=="Available") searching · @Model.Count(t=>t.CurrentStatus is "Awaiting price" or "Awaiting customer confirmation") reserved</p>
+<p>Google API @(ViewBag.MapConfigured==true?"configured":"awaiting credentials") · @ViewBag.MapRequests server requests · @ViewBag.MapErrors errors (since startup)</p>
+<table class="table"><thead><tr><th>Driver</th><th>Online</th><th>Current workload</th></tr></thead><tbody>
+@foreach(var d in drivers.Where(d=>d.State=="Approved")){<tr><td>@d.Name</td><td>@(d.Available?"Online":"Offline")</td><td>@Model.Count(t=>t.DriverId==d.DriverId&&t.CurrentStatus!="Delivered"&&t.CurrentStatus!="Canceled")</td></tr>}
+</tbody></table></section>
+<section class="sheet"><h2>Recent delivery activity</h2><div class="table-responsive"><table class="table"><thead><tr><th>Delivery</th><th>Status</th><th>Driver ID</th><th>Proposed</th><th>Confirmed</th><th>Time (UTC)</th></tr></thead><tbody>
+@foreach(var a in (List<DeliveryAudit>)ViewBag.Audits){<tr><td>#@a.TaskId</td><td>@a.Status</td><td>@a.DriverId</td><td>@(a.ProposedPrice?.ToString("F2")??"—")</td><td>@(a.Amount==0?"—":a.Amount.ToString("F2"))</td><td>@a.ChangedUtc.ToString("dd MMM HH:mm")</td></tr>}
+</tbody></table></div></section>

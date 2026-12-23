@@ -1,0 +1,23 @@
+@model List<Driver>
+<div class="heading"><h1>Available drivers</h1><a class="btn btn-primary" asp-action="SelectDriver">New Delivery</a></div>
+<p>Explore approved drivers. Delivery prices are proposed after a request.</p>
+<div class="filters" id="market">
+<label>Find a driver<input type="search" class="form-control" placeholder="Driver name"/></label>
+<label>Vehicle<select class="form-select" id="vehicle"><option value="">All vehicles</option>
+@foreach(var v in Model.Select(x=>x.VehicleType).Distinct()){<option>@v</option>}</select></label>
+<label>Sort by<select class="form-select" id="sort"><option value="name">Name</option><option value="stars">Top rated</option></select></label>
+<label><input type="checkbox" id="liked"/> Favorites only</label></div>
+<div class="table-responsive">
+<table class="table table-hover">
+<thead><tr><th>Driver</th><th>Vehicle</th><th>Coverage</th><th>Rating</th><th>Favorite</th><th></th></tr></thead>
+<tbody>
+@foreach (var d in Model) {
+bool saved=ViewBag.Favorites.Contains(d.DriverId);
+<tr data-name="@d.Name" data-vehicle="@d.VehicleType" data-fee="@d.Pricing.Rate" data-stars="@(d.AssignedTasks.Average(x=>x.Rating)??0)" data-liked="@(saved?"yes":"no")"><td>@d.Name</td><td>@d.VehicleType</td><td>All Lebanon</td>
+<td>@(d.AssignedTasks.Any() ? $"{d.AssignedTasks.Average(t=>t.Rating):0.0} / 5" : "New")</td>
+<td><form asp-action="Favorite" asp-route-id="@d.DriverId" method="post"><button class="heart" aria-label="Favorite @d.Name" aria-pressed="@(saved?"true":"false")">@(saved?"♥":"♡")</button></form></td>
+<td><a class="btn btn-outline-primary btn-sm" asp-action="SelectDriver" asp-route-id="@d.DriverId">New delivery</a></td></tr>
+}
+</tbody></table></div>
+@if (!Model.Any()) { <p>No drivers on duty right now.</p> }
+

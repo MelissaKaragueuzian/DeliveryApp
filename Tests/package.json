@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  },
+  "name": "deliveryapp-browser-tests",
+  "private": true
+}

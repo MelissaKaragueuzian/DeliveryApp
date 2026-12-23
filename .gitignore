@@ -1,0 +1,61 @@
+# Build and IDE generated files
+**/bin/
+**/obj/
+**/.vs/
+**/publish/
+**/TestResults/
+**/node_modules/
+*.user
+*.suo
+*.pubxml*
+*.log
+# Secrets, local settings and credentials
+**/secrets.json
+**/.env*
+**/appsettings.*.json
+!**/appsettings.Development.example.json
+**/*.local.*
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.cer
+# Database exports, backups and personal files
+*.mdf
+*.ldf
+*.bak
+*.sql
+*.csv
+*.zip
+**/wwwroot/uploads/
+# Only the published requirements PDF belongs in the repository
+*.pdf
+!/Requirements.pdf
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+# Legacy local screenshots and archive
+**/docs/
+**/.local/
+
+
+# Private captures from real local test accounts
+/Screenshots/Local/
+
+# Obsolete IDE cache from previous project folder
+/Projet_Web_Dynamique_/
+
+# Private local credentials, tools and preserved project archives
+/Local/
+/Archive/
+*.tmp
+*.temp
+*.csproj.user
+
+
+
+*.db
+*.sqlite*
+*.dump
+*.secrets
+

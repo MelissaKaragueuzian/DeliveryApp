@@ -1,0 +1,27 @@
+@model Registration
+@{ var driver = ViewData["Driver"] is true; }
+<form class="signup" asp-controller="Account" asp-action="Register" method="post">
+<h1>Create an account</h1><p>Select your account type and enter your details.</p>
+<div class="roles">
+<a class="@(!driver?"chosen":"")" href="/Client/Register"><i class="ri-user-line"></i>Client</a>
+<a class="@(driver?"chosen":"")" href="/Driver/Register"><i class="ri-user-location-line"></i>Driver</a>
+</div>
+<div class="fields">
+<div><label asp-for="Name"></label><input class="form-control" asp-for="Name" /></div>
+<div><label asp-for="ContactInformation"></label><input class="form-control" asp-for="ContactInformation" /></div>
+<div><label asp-for="Email"></label><div class="input-box"><i class="ri-mail-line"></i><input asp-for="Email" class="form-control" placeholder="Enter your email" autocomplete="email" required/></div></div>
+<div><label asp-for="Password"></label><div class="input-box"><i class="ri-lock-2-line"></i><input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="new-password" required/>
+<button type="button" aria-label="Show password" class="reveal"><i class="ri-eye-line"></i></button></div></div>
+</div>
+<small>Use 12 or more characters with uppercase, lowercase, a number and a symbol.</small>
+@if(driver) {
+<input type="hidden" name="driver" value="true"/>
+<div class="fields">
+<div><label asp-for="Vehicle.VehicleType"></label><input class="form-control" asp-for="Vehicle.VehicleType" /></div>
+<div><label asp-for="Vehicle.Plate"></label><input class="form-control" asp-for="Vehicle.Plate" /></div>
+<div><label asp-for="Vehicle.LicenseDetails"></label><input class="form-control" asp-for="Vehicle.LicenseDetails" /></div>
+</div><small>Set your rate, hours and service areas after registration.</small>
+}
+<button class="btn btn-primary">Register</button>
+<p>Already have an account? <a href="/Account/Login">Sign in</a></p>
+</form>

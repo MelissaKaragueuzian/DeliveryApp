@@ -1,0 +1,51 @@
+@using DeliveryApp.Data
+@using System.Security.Claims
+@inject ApplicationDbContext Db
+@{
+
+    var admin = User.IsInRole("Administrator");
+    var driver = User.IsInRole("Driver");
+    var dashboard = admin ? "/Admin/Dashboards" : driver ? "/Driver/Dashboard" : "/Client/Dashboard";
+    var group = admin ? "Accounts" : driver ? "Driver tools" : "Deliveries";
+    var items = new List<(string path, string title, string icon)>();
+    if (admin) {
+        items.Add(("/Admin/Clients","Clients","user"));
+        items.Add(("/Admin/Drivers","Drivers","steering"));
+    } else if (driver) {
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if(Db.Drivers.Any(d=>d.UserId==id && d.State=="Approved"))
+            items.Add(("/Driver/TaskManagement","Assignments","file-list-3"));
+        items.Add(("/Driver/ProfileSetup","Vehicle & profile","e-bike-2"));
+    } else {
+        items.Add(("/Client/BrowseDrivers","Browse drivers","user-search"));
+        items.Add(("/Client/SelectDriver","New delivery","add-circle"));
+        items.Add(("/Client/TrackOrder","My deliveries","archive"));
+    }
+}
+<aside id="sidebar">
+<a class="brand" href="@dashboard"><i aria-hidden="true" class="ri-e-bike-2-line"></i>RouteFlow</a>
+<nav aria-label="Main">
+<a href="@dashboard"><i aria-hidden="true" class="ri-home-5-line"></i>Dashboard</a>
+<button class="group-toggle" aria-expanded="true" aria-controls="submenu"><i aria-hidden="true" class="ri-folder-line"></i>@group<i aria-hidden="true" class="ri-arrow-down-s-line"></i></button>
+<div id="submenu"><div>
+@foreach (var item in items) {
+<a href="@item.path"><i aria-hidden="true" class="ri-@(item.icon)-line"></i>@item.title</a>
+}
+</div></div>
+@if(admin) {
+<a href="/Admin/Deliveries"><i aria-hidden="true" class="ri-exchange-dollar-line"></i>Transactions</a>
+<a href="/Desk/Promotions"><i class="ri-coupon-line"></i>Promo codes</a>
+<a href="/Admin/Report"><i aria-hidden="true" class="ri-bar-chart-line"></i>Reports</a>
+} else if(!driver) {
+<a href="/Payments/History"><i class="ri-bank-card-line"></i>Payment history</a>
+<a href="/Client/Addresses"><i class="ri-map-pin-line"></i>Saved addresses</a>
+<a href="/Client/Profile"><i aria-hidden="true" class="ri-user-line"></i>My profile</a>
+}
+@if(driver||admin){<a href="/Desk/Documents"><i class="ri-file-list-line"></i>Documents</a>}
+<a href="/Desk/Inbox"><i class="ri-notification-3-line"></i>Notifications <span id="unread"></span></a>
+<a href="/Desk/Support"><i class="ri-customer-service-line"></i>Support</a>
+<a href="/Home/Settings"><i aria-hidden="true" class="ri-settings-3-line"></i>Settings</a>
+</nav>
+<form method="post" asp-controller="Account" asp-action="Logout"><button><i aria-hidden="true" class="ri-logout-box-line"></i>Sign out</button></form>
+</aside>
+

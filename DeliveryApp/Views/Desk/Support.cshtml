@@ -1,0 +1,18 @@
+@model List<Ticket>
+<h1>Support requests</h1>
+@if(!User.IsInRole("Administrator")){
+<form asp-action="Open" method="post" class="sheet narrow">
+<label>Subject<input class="form-control" name="subject" required maxlength="100"/></label>
+<label>Describe the issue<textarea class="form-control" name="body" required maxlength="1000" rows="3"></textarea></label>
+<button class="btn btn-primary">Send request</button></form>
+}
+@if(!Model.Any()){ <p class="empty">No support requests yet.</p> }
+@foreach(var t in Model){
+<section class="sheet"><small>#@t.Id · @LocalClock.Local(t.Created).ToString("dd MMM yyyy") · @(t.Reply==null?"Open":"Resolved")</small>
+<h2>@t.Subject</h2><p>@t.Body</p>
+@if(t.Reply!=null){ <blockquote>Support · @t.Reply</blockquote> }
+else if(User.IsInRole("Administrator")){
+<form asp-action="Resolve" asp-route-id="@t.Id" method="post" class="input-group"><input aria-label="Reply" name="reply" class="form-control" required maxlength="1000"/><button class="btn btn-primary">Reply and resolve</button></form>
+}
+</section>
+}

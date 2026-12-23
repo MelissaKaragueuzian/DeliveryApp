@@ -1,0 +1,9 @@
+@model Tasks
+@if(Model.PickupLatitude.HasValue && Model.PickupLongitude.HasValue && Model.DropoffLatitude.HasValue && Model.DropoffLongitude.HasValue){
+<details class="trip" data-id="@Model.TasksId" data-pickup-lat="@Model.PickupLatitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-pickup-lng="@Model.PickupLongitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-dropoff-lat="@Model.DropoffLatitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-dropoff-lng="@Model.DropoffLongitude.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-driver-position="@(User.IsInRole("Administrator") && Model.Driver?.LocationUtc!=null?System.Text.Json.JsonSerializer.Serialize(new{lat=Model.Driver.LastLatitude,lng=Model.Driver.LastLongitude}):"")">
+<summary>View driving route</summary>
+<div class="roadmap" aria-label="Delivery map"></div>
+<p class="trip-status" role="status" aria-live="polite"></p>
+<div class="trip-alternatives map-route-options"></div>
+<button class="btn btn-sm btn-outline-primary trip-retry" type="button" hidden>Retry route</button>
+</details>}
